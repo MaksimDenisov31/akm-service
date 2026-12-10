@@ -19,3 +19,5 @@
 ## Видео на YouTube
 
 [АКМ Сервис — обзор сайта автосервиса в 4K](https://www.youtube.com/watch?v=s4kikiJP0ro).
+
+[Короткий обзор в YouTube Shorts](https://www.youtube.com/shorts/4Grqvf5_QUY).
