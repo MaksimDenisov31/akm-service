@@ -9,7 +9,7 @@ import uuid
 
 REMOTE_DIRECTORY = 'www/akm-service.h1n.ru'
 SITE_DIRECTORY = Path(__file__).resolve().parents[1] / 'dist'
-ALLOWED_EXTENSIONS = {'.html', '.css', '.js', '.json', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.txt'}
+ALLOWED_EXTENSIONS = {'.html', '.css', '.js', '.json', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.txt', '.wav'}
 
 
 def collect_files(root):

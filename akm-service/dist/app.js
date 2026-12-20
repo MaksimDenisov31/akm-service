@@ -1,45 +1,303 @@
+'use strict';
+
+const $ = selector => document.querySelector(selector);
 const services = [
-  {label:'ЗАЩИТА НА ПЕРСПЕКТИВУ', title:'КУЗОВ ПОД\nЗАЩИТОЙ.', text:'Полная антикоррозионная обработка — чтобы влага, реагенты и время оставляли меньше следов на вашем автомобиле.'},
-  {label:'СЕРДЦЕ ВАШЕГО АВТОМОБИЛЯ', title:'ДВИГАТЕЛЬ\nВ ПОРЯДКЕ.', text:'Квалифицированный ремонт двигателя. Расскажите о симптомах — обсудим состояние автомобиля и необходимые работы.'},
-  {label:'УВЕРЕННОСТЬ НА КАЖДОМ ПОВОРОТЕ', title:'ДЕРЖИМ\nДОРОГУ.', text:'Ремонт ходовой части. Стуки, вибрации или изменения в поведении автомобиля — повод обратиться к мастерам.'},
-  {label:'ДВИЖЕНИЕ БЕЗ ЛИШНИХ ВОПРОСОВ', title:'ПЕРЕДАЁМ\nМОЩНОСТЬ.', text:'Ремонт трансмиссии. Уточним особенности вашего автомобиля, разберёмся в неисправности и обсудим объём работ.'},
-  {label:'ВНИМАНИЕ К КАЖДОЙ ДЕТАЛИ', title:'ДЕТАЛИ\nРЕШАЮТ.', text:'Все виды слесарных работ. Отдельная задача или комплексный ремонт — свяжитесь с нами, чтобы обсудить, что нужно вашему авто.'}
+  {
+    title: 'Ремонт двигателя',
+    text: 'Мотор работает неровно, стал хуже тянуть или расходует больше масла? Проверим двигатель и обсудим, какие работы действительно нужны.',
+    tip: 'При записи уточните, на холодном или прогретом двигателе появляется проблема.',
+    focus: [35, 60]
+  },
+  {
+    title: 'Ходовая часть',
+    text: 'Стук на неровностях, вибрация в руле или увод машины в сторону — повод проверить подвеску и рулевое управление.',
+    tip: 'Расскажите, с какой стороны слышен стук и когда он возникает.',
+    focus: [42, 76]
+  },
+  {
+    title: 'Ремонт трансмиссии',
+    text: 'Проверим, откуда взялись рывки при переключении передач, гул под нагрузкой или вибрация при разгоне. После осмотра согласуем ремонт.',
+    tip: 'Назовите тип коробки передач и скорость, на которой замечаете проблему.',
+    focus: [58, 69]
+  },
+  {
+    title: 'Антикор кузова',
+    text: 'Полная антикоррозионная обработка помогает защитить днище, арки и скрытые полости кузова от влаги и дорожных реагентов.',
+    tip: 'Сообщите год выпуска машины и уточните, проводилась ли обработка раньше.',
+    focus: [78, 55]
+  },
+  {
+    title: 'Слесарные работы',
+    text: 'Выполняем слесарные работы, меняем масло и ремень ГРМ, ремонтируем тормозную систему. Обсудим вашу задачу и подберём время для визита.',
+    tip: 'Для уточнения объёма работ назовите марку, модель и пробег автомобиля.',
+    focus: [78, 74]
+  }
 ];
-const tabs = [...document.querySelectorAll('.service-tab')];
-function selectService(index, focus = false) {
-  const data = services[index];
-  tabs.forEach((tab,i) => { tab.classList.toggle('active', i === index); tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
-  document.querySelector('.detail-label').textContent = data.label;
-  const title = document.getElementById('service-title'); title.textContent = data.title; title.style.whiteSpace = 'pre-line';
-  document.getElementById('service-description').textContent = data.text;
-  document.getElementById('service-panel').setAttribute('aria-labelledby', `tab-${index}`);
-  if (focus) tabs[index].focus();
+
+const menu = $('.menu');
+const nav = $('#navigation');
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
 }
-tabs.forEach((tab,i) => {
-  tab.addEventListener('click', () => selectService(i));
-  tab.addEventListener('keydown', e => {
-    let index;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') index = (i+1)%tabs.length;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') index = (i-1+tabs.length)%tabs.length;
-    if (e.key === 'Home') index = 0;
-    if (e.key === 'End') index = tabs.length-1;
-    if (index !== undefined) { e.preventDefault(); selectService(index, true); }
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) setMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.masthead')) setMenu(false);
+});
+matchMedia('(max-width: 860px)').addEventListener('change', () => setMenu(false));
+
+// Hand-drawn racing numerals in a shared 30 × 40 grid.
+const numerals = [
+  'M8 0H26L30 4V32L22 40H4L0 36V8Z',
+  'M6 9L17 0H19V40',
+  'M0 5L5 0H26L30 4V14L24 20H7L0 27V40H30',
+  'M0 0H26L30 4V13L23 20H9M23 20L30 26V34L24 40H0',
+  'M17 0L0 21V26H32M25 9V40',
+  'M30 0H0V19H25L30 24V33L23 40H0',
+  'M29 0H9L0 9V36L4 40H23L30 33V23L26 19H6L0 25',
+  'M0 0H30V5L8 40',
+  'M7 20L0 14V6L6 0H26L30 4V14L23 20H7L0 27V36L4 40H24L30 34V26L23 20'
+];
+const scale = $('.scale');
+function dialElement(type, attributes) {
+  const part = document.createElementNS(scale.namespaceURI, type);
+  for (const [name,value] of Object.entries(attributes)) part.setAttribute(name,value);
+  scale.append(part);
+  return part;
+}
+const angleAt = value => (value - 4) * 19;
+for (let tick = 0; tick <= 80; tick++) {
+  const major = tick % 10 === 0;
+  const half = tick % 5 === 0;
+  const line = dialElement('path', {
+    class:'tick', d:'M902 5v-' + (major ? 30 : half ? 19 : 10),
+    stroke:tick >= 65 ? '#ff501b' : major ? '#fffaf2' : '#888784',
+    'stroke-width':major ? 6 : half ? 3 : 2,
+    transform:'rotate(' + angleAt(tick / 10) + ' 902 473)'
+  });
+  line.style.setProperty('--tick',tick);
+}
+numerals.forEach((d, value) => {
+  const angle = angleAt(value) * Math.PI / 180;
+  const x = 902 + Math.sin(angle) * 408;
+  const y = 473 - Math.cos(angle) * 408;
+  dialElement('path', {d, class:value >= 7 ? 'numeral hot' : 'numeral',transform:
+    'translate(' + x + ' ' + y + ') skewX(-10) translate(-15 -20)'});
+});
+dialElement('text',{class:'rpm-units',x:902,y:239}).textContent='×1000 ОБ/МИН';
+
+const poster = $('.poster');
+const toggle = $('.scan-toggle');
+let scanEnd;
+toggle.addEventListener('click', () => {
+  stopRev();
+  const on = poster.classList.toggle('xray');
+  toggle.setAttribute('aria-checked', String(on));
+  $('.nodes').hidden = !on;
+  if (!on) document.querySelectorAll('.choices .lit').forEach(el => el.classList.remove('lit'));
+  $('.hint').textContent = on ? 'Выберите узел на машине' : '';
+  poster.classList.remove('scanning');
+  requestAnimationFrame(() => poster.classList.add('scanning'));
+  clearTimeout(scanEnd);
+  scanEnd = setTimeout(() => poster.classList.remove('scanning'), 900);
+});
+
+// Match a marker to the service on the strip for mouse and keyboard users.
+document.querySelectorAll('.nodes button').forEach(marker => {
+  const item = document.querySelector('.choices [data-part="' + marker.dataset.part + '"]');
+  const highlight = () => item.classList.toggle('lit', marker.matches(':hover, :focus-visible'));
+  ['mouseenter','mouseleave','focus','blur'].forEach(event => marker.addEventListener(event, highlight));
+});
+
+const service = $('#service');
+const booking = $('#booking');
+document.querySelectorAll('[data-part]').forEach(button => {
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.addEventListener('click', () => {
+    const index = Number(button.dataset.part);
+    const data = services[index];
+    $('#part-title').textContent = data.title;
+    $('#part-info').textContent = data.text;
+    $('#part-tip').textContent = data.tip;
+    $('#part-index').textContent = 'Услуга 0' + (index + 1) + ' / 05';
+    const photo = $('.detail-picture img');
+    photo.style.setProperty('--focus-x', data.focus[0] + '%');
+    photo.style.setProperty('--focus-y', data.focus[1] + '%');
+    service.showModal();
+    service.scrollTop = 0;
   });
 });
-const dialog = document.getElementById('booking');
-document.querySelectorAll('.booking-trigger').forEach(button => button.addEventListener('click', () => { dialog.showModal(); document.body.style.overflow = 'hidden'; }));
-document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', e => { if (e.target === dialog) { const r=dialog.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close(); } });
-dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
-const toggle = document.querySelector('.menu-toggle');
-const menu = document.querySelector('.mobile-nav');
-function closeMenu() { menu.hidden=true; toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-label','Открыть меню'); toggle.textContent='☰'; }
-toggle.addEventListener('click', () => { const open=toggle.getAttribute('aria-expanded')==='true'; menu.hidden=open; toggle.setAttribute('aria-expanded',String(!open)); toggle.setAttribute('aria-label',open?'Открыть меню':'Закрыть меню'); toggle.textContent=open?'☰':'×'; });
-menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
-document.addEventListener('keydown',e=>{if(e.key==='Escape') closeMenu();});
-document.getElementById('year').textContent = new Date().getFullYear();
-if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.documentElement.classList.add('js-motion');
-  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});
-  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+document.querySelectorAll('[data-book]').forEach(button => {
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.addEventListener('click', () => {
+    const fromService = service.open;
+    if (fromService) service.close();
+    $('#reason').hidden = !fromService;
+    $('#reason').textContent = fromService ? $('#part-title').textContent : '';
+    booking.showModal();
+    booking.scrollTop = 0;
+  });
+});
+
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+  });
+});
+
+// The map is opt-in.
+function showMap(active) {
+  const area = $('.location-view');
+  let frame = area.querySelector('iframe');
+  if (active && !frame) {
+    frame = document.createElement('iframe');
+    frame.title = 'АКМ Сервис на Яндекс Картах, Старый Оскол';
+    frame.src = 'https://yandex.ru/map-widget/v1/?ll=37.877875%2C51.295232&pt=37.877875%2C51.295232%2Cpm2rdm&z=17&l=map';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'no-referrer';
+    area.prepend(frame);
+  }
+  if (frame) frame.hidden = !active;
+  area.querySelector('img').hidden = active;
+  $('#photo').setAttribute('aria-pressed', String(!active));
+  $('#map').setAttribute('aria-pressed', String(active));
 }
+$('#photo').addEventListener('click', () => showMap(false));
+$('#map').addEventListener('click', () => showMap(true));
+$('#year').textContent = new Date().getFullYear();
+
+const gallery = $('#gallery');
+const frame = $('.job-frame');
+let shots, shot;
+function showShot(step) {
+  shot = (shot + step + shots.length) % shots.length;
+  const image = shots[shot].cloneNode();
+  image.loading = 'eager';
+  frame.replaceChildren(image);
+  $('.job-controls span').textContent = (shot + 1) + ' / ' + shots.length + ' · ' + image.alt;
+}
+document.querySelectorAll('.job').forEach(button => {
+  button.addEventListener('click', () => {
+    const more = button.nextElementSibling;
+    shots = [button.querySelector('img'), ...more.content.querySelectorAll('img')];
+    shot = 0;
+    $('#jobTitle').textContent = button.querySelector('strong').textContent;
+    $('.job-more a').href = more.dataset.source;
+    showShot(0);
+    gallery.showModal();
+  });
+});
+$('.job-controls button:first-child').onclick = () => showShot(-1);
+$('.job-controls button:last-child').onclick = () => showShot(1);
+gallery.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') showShot(1);
+  if (e.key === 'ArrowLeft') showShot(-1);
+});
+let startX;
+frame.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive:true});
+frame.addEventListener('touchend', e => {
+  const delta = e.changedTouches[0].clientX - startX;
+  if (Math.abs(delta) > 55) showShot(delta < 0 ? 1 : -1);
+});
+
+// The recording and the needle share the same acceleration and coast-down curve.
+const engineSound = $('#engine-rev');
+const revButton = $('.rev');
+const needle = $('.needle');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let revFrame, run = 0;
+function easeRPM(x) {
+  x = Math.max(0, Math.min(1, x));
+  return x*x*(3-2*x);
+}
+function rpmAt(t) {
+  return 950*easeRPM(t/.18) + 7050*easeRPM((t-.18)/1.44) - 6900*easeRPM((t-1.68)/1.52);
+}
+const soundToggle = $('.intro-sound');
+const soundKey = 'akm.introSound';
+let introSound = true;
+try { introSound = localStorage.getItem(soundKey) !== 'off'; } catch {}
+function soundState(on, save = false) {
+  introSound = on;
+  soundToggle.setAttribute('aria-pressed', String(on));
+  soundToggle.title = on ? 'Выключить звук при открытии' : 'Включить звук при открытии';
+  if (save) {
+    try { localStorage.setItem(soundKey, on ? 'on' : 'off'); } catch {}
+  }
+}
+soundState(introSound);
+function revState(playing) {
+  revButton.classList.toggle('playing', playing);
+  revButton.querySelector('span').textContent = playing ? 'STOP' : 'START';
+  revButton.setAttribute('aria-label', playing ? 'Stop engine — остановить двигатель' : 'Start engine — запустить двигатель');
+}
+function stopRev() {
+  run++;
+  cancelAnimationFrame(revFrame);
+  if (!engineSound.ended) engineSound.pause();
+  needle.style.removeProperty('transform');
+  poster.classList.remove('revving');
+  revState(false);
+}
+async function startRev(audible, remember = false) {
+  stopRev();
+  const id = run;
+  if (audible) {
+    engineSound.currentTime = 0;
+    try {
+      await engineSound.play();
+      if (id === run) soundState(true, remember);
+    } catch {
+      if (id !== run) return;
+      soundState(false);
+      audible = false;
+    }
+  }
+  if (id !== run) return;
+  revState(audible);
+  if (reducedMotion.matches) return;
+  const start = performance.now();
+  poster.classList.add('revving');
+  function draw() {
+    const t = audible ? engineSound.currentTime : (performance.now() - start)/1000;
+    if (!audible && t >= 3.25) return stopRev();
+    needle.style.transform = 'rotate(' + angleAt(rpmAt(t)/1000) + 'deg)';
+    revFrame = requestAnimationFrame(draw);
+  }
+  draw();
+}
+engineSound.addEventListener('ended', stopRev);
+revButton.addEventListener('click', () => {
+  if (engineSound.paused) startRev(true, true);
+  else stopRev();
+});
+soundToggle.addEventListener('click', () => {
+  if (!introSound) return startRev(true, true);
+  soundState(false, true);
+  stopRev();
+});
+let pendingIntro = true;
+function handleVisibility() {
+  if (document.hidden) stopRev();
+  else if (pendingIntro) {
+    pendingIntro = false;
+    startRev(introSound);
+  }
+}
+document.addEventListener('visibilitychange', handleVisibility);
+handleVisibility();
