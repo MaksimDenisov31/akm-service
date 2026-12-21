@@ -6,31 +6,31 @@ const services = [
     title: 'Ремонт двигателя',
     text: 'Мотор работает неровно, стал хуже тянуть или расходует больше масла? Проверим двигатель и обсудим, какие работы действительно нужны.',
     tip: 'При записи уточните, на холодном или прогретом двигателе появляется проблема.',
-    focus: [35, 60]
+    focus: [35, 66]
   },
   {
     title: 'Ходовая часть',
     text: 'Стук на неровностях, вибрация в руле или увод машины в сторону — повод проверить подвеску и рулевое управление.',
     tip: 'Расскажите, с какой стороны слышен стук и когда он возникает.',
-    focus: [42, 76]
+    focus: [51, 75]
   },
   {
     title: 'Ремонт трансмиссии',
     text: 'Проверим, откуда взялись рывки при переключении передач, гул под нагрузкой или вибрация при разгоне. После осмотра согласуем ремонт.',
     tip: 'Назовите тип коробки передач и скорость, на которой замечаете проблему.',
-    focus: [58, 69]
+    focus: [62, 71]
   },
   {
     title: 'Антикор кузова',
     text: 'Полная антикоррозионная обработка помогает защитить днище, арки и скрытые полости кузова от влаги и дорожных реагентов.',
     tip: 'Сообщите год выпуска машины и уточните, проводилась ли обработка раньше.',
-    focus: [78, 55]
+    focus: [80, 55]
   },
   {
     title: 'Слесарные работы',
     text: 'Выполняем слесарные работы, меняем масло и ремень ГРМ, ремонтируем тормозную систему. Обсудим вашу задачу и подберём время для визита.',
     tip: 'Для уточнения объёма работ назовите марку, модель и пробег автомобиля.',
-    focus: [78, 74]
+    focus: [89, 72]
   }
 ];
 
@@ -97,10 +97,14 @@ numerals.forEach((d, value) => {
 dialElement('text',{class:'rpm-units',x:902,y:239}).textContent='×1000 ОБ/МИН';
 
 const poster = $('.poster');
+// Keep the same headlining and mirror in both views without duplicating image data.
+const cutaway = $('.cutaway');
+const cabin = cutaway.cloneNode(false);
+cabin.className = 'cabin';
+cutaway.before(cabin);
 const toggle = $('.scan-toggle');
 let scanEnd;
 toggle.addEventListener('click', () => {
-  stopRev();
   const on = poster.classList.toggle('xray');
   toggle.setAttribute('aria-checked', String(on));
   $('.nodes').hidden = !on;
@@ -215,6 +219,81 @@ frame.addEventListener('touchend', e => {
   if (Math.abs(delta) > 55) showShot(delta < 0 ? 1 : -1);
 });
 
+// Cache irregular, feathered vapour textures. Only the small area behind the bumper is repainted.
+function vapourTexture() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 128;
+  const brush = tile.getContext('2d');
+  for (let i=0; i<65; i++) {
+    const angle=Math.random()*Math.PI*2, distance=35*Math.sqrt(Math.random());
+    const x=64+Math.cos(angle)*distance, y=64+Math.sin(angle)*distance;
+    const r=7+Math.random()*22;
+    const gradient=brush.createRadialGradient(x,y,0,x,y,r);
+    gradient.addColorStop(0,'rgba(212,216,221,.22)');
+    gradient.addColorStop(1,'rgba(169,175,185,0)');
+    brush.fillStyle=gradient;
+    brush.fillRect(x-r,y-r,2*r,2*r);
+  }
+  return tile;
+}
+const plumes = Array.from({length:5},vapourTexture);
+const smoke = [];
+const smokeContext = $('.exhaust').getContext('2d');
+let exhaustPower=0, exhaustFrame=0, smokeTime=0, smokeBudget=0;
+function drawExhaust(now) {
+  const dt=Math.max(0,Math.min(.055,(now-smokeTime)/1000));
+  smokeTime=now;
+  const ctx=smokeContext;
+  ctx.clearRect(0,0,480,400);
+  const power=exhaustPower;
+  if (power) smokeBudget+=dt*(22+34*power);
+  while (smokeBudget>=1) {
+    smokeBudget--;
+    const phase=now*.013+Math.random();
+    smoke.push({
+      x:64, y:253+Math.random()*5-2.5, age:0, life:1.55+Math.random()*.95,
+      vx:58+93*power+Math.random()*55, vy:-9+21*Math.sin(phase)+Math.random()*13,
+      alpha:(.073+.042*power)*(.85+.15*Math.sin(now*.043)),
+      spin:Math.random()*2.2-1.1, phase,
+      texture:plumes[Math.floor(Math.random()*plumes.length)]
+    });
+  }
+  for (let i=smoke.length-1;i>=0;i--) {
+    const v=smoke[i];
+    v.age+=dt;
+    if(v.age>=v.life){smoke.splice(i,1);continue;}
+    const age=v.age/v.life;
+    v.vx*=Math.exp(-.93*dt);
+    v.x+=dt*(v.vx+9);
+    v.vy-=dt*(36+14*Math.cos(v.phase+v.age*4));
+    v.y+=dt*v.vy;
+    const width=18+v.age*87;
+    ctx.save();
+    ctx.translate(v.x,v.y);
+    ctx.rotate(v.phase+v.spin*v.age);
+    ctx.globalAlpha=v.alpha*(1-age)**1.55*Math.min(1,.4+v.age*10);
+    ctx.drawImage(v.texture,-width/2,-width/2,width,width);
+    ctx.restore();
+  }
+  exhaustFrame=power || smoke.length ? requestAnimationFrame(drawExhaust) : 0;
+}
+function emitExhaust(power) {
+  exhaustPower=power;
+  if (!power) smokeBudget=0;
+  if(power && !exhaustFrame && smokeContext) {
+    smokeTime=performance.now();
+    exhaustFrame=requestAnimationFrame(drawExhaust);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) return;
+  emitExhaust(0);
+  smoke.length=0;
+  cancelAnimationFrame(exhaustFrame);
+  exhaustFrame=0;
+  smokeContext?.clearRect(0,0,480,400);
+});
+
 // The recording and the needle share the same acceleration and coast-down curve.
 const engineSound = $('#engine-rev');
 const revButton = $('.rev');
@@ -247,6 +326,7 @@ function revState(playing) {
   revButton.setAttribute('aria-label', playing ? 'Stop engine — остановить двигатель' : 'Start engine — запустить двигатель');
 }
 function stopRev() {
+  emitExhaust(0);
   run++;
   cancelAnimationFrame(revFrame);
   if (!engineSound.ended) engineSound.pause();
@@ -276,7 +356,9 @@ async function startRev(audible, remember = false) {
   function draw() {
     const t = audible ? engineSound.currentTime : (performance.now() - start)/1000;
     if (!audible && t >= 3.25) return stopRev();
-    needle.style.transform = 'rotate(' + angleAt(rpmAt(t)/1000) + 'deg)';
+    const rpm = rpmAt(t);
+    emitExhaust(Math.max(.06,rpm/8000));
+    needle.style.transform = 'rotate(' + angleAt(rpm/1000) + 'deg)';
     revFrame = requestAnimationFrame(draw);
   }
   draw();
