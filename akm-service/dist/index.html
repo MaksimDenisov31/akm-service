@@ -8,8 +8,9 @@
   <title>АКМ Сервис — Автосервис Корягина и Милешина · Старый Оскол</title>
   <meta name="description" content="Ремонт и обслуживание автомобилей в Старом Осколе. АКМ Сервис, ГСК «Металлург-3». Ежедневно с 08:00 до 20:00.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0c0c' rx='12'/%3E%3Cpath d='M18 13h11L16 51H5zm16 0h10L31 51H21zm15 0h9L45 51h-9z' fill='%23ff501b'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=studio-2">
-  <script defer src="app.js?v=studio-2"></script>
+  <link rel="stylesheet" href="style.css?v=studio-3">
+  <script defer src="app.js?v=studio-3"></script>
+  <script defer src="diagrams.js?v=studio-3"></script>
 </head>
 <body id="top">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -308,7 +309,24 @@
 </footer>
 <dialog id="service" aria-labelledby="part-title">
   <button class="close" aria-label="Закрыть"><svg class="icon"><use href="#cross"/></svg></button>
-  <div class="detail-picture" aria-hidden="true"><img src="assets/vaz-2107-brakes.png" alt=""></div>
+  <section class="blueprint" aria-label="Устройство узла">
+    <header class="drawing-head"><span>ВАЗ–2107</span><button type="button" class="replay" aria-label="Повторить разбор" title="Повторить разбор"><svg viewBox="0 0 24 24" class="icon"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button></header>
+    <h3 class="assembly-title"></h3>
+    <svg class="drawing" viewBox="0 0 720 470" aria-hidden="true">
+      <defs>
+        <linearGradient id="bp-steel" x2="0" y2="1">
+          <stop stop-color="#5195df"/><stop offset=".18" stop-color="#2360ab"/><stop offset=".58" stop-color="#0d3d86"/><stop offset=".95" stop-color="#061e4a"/>
+        </linearGradient>
+        <linearGradient id="face" x2=".8" y2="1">
+          <stop stop-color="#184d94"/><stop offset="1" stop-color="#071e53"/>
+        </linearGradient>
+        <pattern id="section" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#072754"/><path d="M0 6L6 0" stroke="#599bd6" stroke-width=".9"/></pattern>
+      </defs>
+      <g class="assembly play"></g>
+    </svg>
+    <div class="legend" role="group" aria-label="Детали узла"></div>
+    <p class="component-note" aria-live="polite"></p>
+  </section>
   <div class="dialog-body">
     <p class="flag" id="part-index"></p>
     <h2 id="part-title"></h2>
