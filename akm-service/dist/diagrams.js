@@ -63,22 +63,53 @@
     ]];
   }
   function suspension(){
-    const arm=path('M0 0L32 -27L175 -6L186 4L174 15L48 7L114 66L90 78Z',face)+
-      path('M0 0v10L90 88v-10ZM90 78l24 -12v10L90 88M48 7l126 8v9L60 16',cut)+
-      shaft(95,69,14,24)+shaft(169,4,14,24)+sleeve(18,-12,16,17)+oval(18,-12,7,3);
-    const ball=sleeve(0,0,18,10)+sleeve(0,-11,13,11)+sleeve(0,-31,6,20);
-    const spring=repeat(9,i=>group(0,i*16,path('M-39 6C-39 -10 39 -10 39 0S-39 10 -39 22', 'none',7)+
-      path('M-39 6C-39 -10 39 -10 39 0S-39 10 -39 22','none',4).replace('<path','<path stroke="#386eb0"')));
-    const shock=sleeve(0,12,14,89)+sleeve(0,-62,6,74)+sleeve(0,-67,13,5)+shaft(-7,116,12,14)+oval(-7,116,3,6);
-    const joint=path('M10 -62h22L15 -16l4 44 14 29H9L-8 26V-22Z',face)+
-      shaft(-24,0,29,25)+shaft(-69,0,11,43)+shaft(-79,0,8,11)+group(20,-78,ball,'scale(1 -1)')+group(20,73,ball);
-    return ['Передняя подвеска',guides('M60 283L633 161M280 117V354M381 87V339M530 69V307'),[
-      ['Верхний рычаг','Через верхнюю шаровую опору задаёт положение поворотного кулака.',274,82,arm,0,48],
-      ['Амортизатор','На ВАЗ‑2107 стоит внутри пружины и гасит колебания кузова.',531,171,shock,-150,22],
-      ['Пружина','Опирается на нижний рычаг и смягчает удары от неровностей.',381,140,spring,0,0],
-      ['Нижний рычаг','Несёт чашку пружины и соединяет нижнюю шаровую опору с поперечиной.',264,353,arm+group(98,18,sleeve(0,0,46,8)+oval(0,0,33,12)+oval(0,0,12,5)) ,0,-39],
-      ['Поворотный кулак','Соединяет верхнюю и нижнюю шаровые опоры. На его цапфе установлена ступица.',255,242,joint,30,0],
-      ['Ступица','Вращается на двух конических подшипниках и служит для крепления колеса.',87,278,shaft(30,0,35,42)+wheel(67,14,4)+shaft(-17,0,29,21),105,-22]
+    const chrome='url(#bp-chrome)';
+    const tube=(x,y,r,h)=>sleeve(x,y,r,h).replace(steel,chrome);
+    const bush=shaft(0,0,16,30)+shaft(-3,0,17,5)+oval(-3,0,5.6,13)+shaft(-9,0,7,7)+oval(-9,0,2,4);
+    const seat=tube(17,-9,18,14)+oval(17,-9,10,4)+oval(17,-9,6,2,cut);
+    const arm=path('M0 0L38 -27L197 -8L194 16L64 6L129 65L95 81Z',steel)+
+      path('M0 0v15L95 96V81ZM95 81v15l34 -16V65ZM64 6l130 10v12L78 19Z',cut)+
+      path('M19 -2L42 -19L174 -4L176 7L52 -3L115 61L98 69Z',face)+
+      path('M35 2L97 60M55 -12L160 0')+bolts(36,1,3,10)+
+      group(102,74,bush)+group(174,3,bush)+seat;
+    const lower=path('M-3 -3L59 -31L203 -11L206 16L174 24L144 72L103 85L25 32Z',steel)+
+      path('M-3 -3V16L22 48L103 103V85L25 32Z',face)+
+      path('M103 85v18l41 -13V72ZM144 72v18l30 -48V24L144 72Z',cut)+
+      path('M12 0L60 -22L186 -6L163 17L135 61L106 73L38 27Z',face)+
+      path('M28 34L100 82M47 58l41 28M54 -17L169 0')+
+      group(112,80,bush)+group(184,3,bush)+seat+
+      tube(109,16,54,18)+oval(109,16,46,15)+oval(109,18,37,11,cut)+
+      oval(109,18,19,7,face)+oval(109,18,13,5)+bolts(43,15,2,9);
+    const ball=tube(0,0,17,10)+tube(0,-11,13,11)+tube(0,-29,6,18)+
+      repeat(3,i=>tube(0,-13+i*5,12+i*2,3));
+    // Draw the far halves first so the turns cross behind the near wire.
+    const wire=(d,back)=>path(d,'none',12)+
+      '<g stroke="'+(back?'#051839':'#0a2856')+'">'+path(d,'none',9)+'</g>'+
+      '<g transform="translate(0 -1.6)" stroke="'+(back?'#1f4984':'#5294dc')+'">'+path(d,'none',5)+'</g>'+
+      '<g transform="translate(0 -3)" stroke="'+(back?'#4986b4':'#e6f8ff')+'">'+path(d,'none',1.4)+'</g>';
+    const spring=repeat(7,i=>group(0,i*21,wire('M-44 0C-44 -20 44 -10 44 10',true)))+
+      repeat(7,i=>group(0,i*21,wire('M44 10C44 30 -44 41 -44 21',false)))+oval(-44,147,5,5,cut);
+    const shock=shaft(-12,135,13,24)+shaft(-16,135,8,7)+oval(-16,135,2,5)+
+      tube(0,34,17,86)+tube(0,-70,6,109)+tube(0,-69,15,8)+tube(0,-81,10,11)+
+      tube(0,-88,6,8)+tube(0,-25,19,94)+tube(0,65,21,6)+tube(0,-30,18,6)+
+      tube(0,-35,12,5)+tube(0,111,17,5)+path('M-11 -18V58M-7 78V103');
+    const joint=path('M8 -56L35 -61L46 -48L29 -14L32 32L43 54L19 61L-10 26L-8 -23Z',steel)+
+      path('M35 -61L46 -48L29 -14L32 32L43 54L34 54L20 33L17 -16Z',cut)+
+      path('M9 -49L23 -52L10 -19L16 32L28 50L14 47L-5 24V-19Z',face)+
+      group(21,-77,ball,'scale(1 -1)')+group(24,78,ball)+
+      shaft(-20,0,30,30)+shaft(-25,0,24,7)+shaft(-48,0,15,26)+
+      shaft(-72,0,10,25)+shaft(-83,0,7,13)+repeat(4,i=>shaft(-84+i*3,0,7,1));
+    const hub=shaft(49,0,34,12)+shaft(10,0,46,40,31)+shaft(9,0,71,7)+
+      shaft(0,0,70,10)+oval(0,0,27,64,face)+ring(0,0,4,50,8)+
+      shaft(-12,0,31,16)+shaft(-18,0,30,7)+oval(-18,0,10,23,cut)+
+      oval(-18,0,8,18)+oval(-17,0,6,13,face);
+    return ['Передняя подвеска',guides('M45 282L315 224M290 77V357M422 82V301L389 345M422 157L583 122M422 283L583 249'),[
+      ['Верхний рычаг','Через верхнюю шаровую опору задаёт положение поворотного кулака.',280,69,arm,0,48],
+      ['Амортизатор','На ВАЗ‑2107 стоит внутри пружины и гасит колебания кузова.',583,176,shock,-161,22],
+      ['Пружина','Опирается на нижний рычаг и смягчает удары от неровностей.',422,157,group(0,0,spring,'scale(1 .86)'),-33,0],
+      ['Нижний рычаг','Несёт чашку пружины и соединяет нижнюю шаровую опору с поперечиной.',280,360,lower,0,-39],
+      ['Поворотный кулак','Соединяет верхнюю и нижнюю шаровые опоры. На его цапфе установлена ступица.',265,235,joint,30,0],
+      ['Ступица','Вращается на двух конических подшипниках и служит для крепления колеса.',85,273,hub,105,-22]
     ]];
   }
   function transmission(){
@@ -143,8 +174,7 @@
   }
   function show(index){
     const [title,lines,items]=diagrams[index]();
-    stage.ownerSVGElement.setAttribute('viewBox',index===2?'0 0 760 470':'0 0 720 470');
-    panel.querySelector('.replay').hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stage.ownerSVGElement.setAttribute('viewBox',index===2?'0 0 760 470':index===1?'-25 -18 700 500':'0 0 720 470');
     panel.querySelector('.assembly-title').textContent=title;
     stage.innerHTML=lines+items.map(([name,description,x,y,art,dx,dy],i)=>
       `<g data-layer="${i}" data-note="${description}" style="--dx:${dx}px;--dy:${dy}px"><title>${name}</title>${group(x,y,art,tilt)}</g>`).join('');
@@ -155,11 +185,6 @@
     const target=e.target.closest('[data-layer]');
     if(target)select(Number(target.dataset.layer));
   });
-  panel.querySelector('.replay').onclick=()=>{
-    stage.classList.remove('play');
-    stage.getBoundingClientRect();
-    stage.classList.add('play');
-  };
   document.querySelectorAll('[data-part]').forEach(button=>{
     button.addEventListener('click',()=>show(+button.dataset.part));
   });
