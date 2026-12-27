@@ -32,9 +32,11 @@ const services = [
 const menu = $('.menu');
 const nav = $('#navigation');
 function setMenu(open) {
+  if (nav.classList.contains('open') === open) return;
   nav.classList.toggle('open', open);
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  if (open) nav.querySelector('a').focus({preventScroll:true});
 }
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 document.addEventListener('click', e => {
@@ -98,7 +100,7 @@ const cabin = cutaway.cloneNode(false);
 cabin.className = 'cabin';
 cutaway.before(cabin);
 const toggle = $('.scan-toggle');
-let scanEnd;
+let scanEnd, scanFrame;
 toggle.addEventListener('click', () => {
   const on = poster.classList.toggle('xray');
   toggle.setAttribute('aria-checked', String(on));
@@ -106,7 +108,8 @@ toggle.addEventListener('click', () => {
   if (!on) document.querySelectorAll('.choices .lit').forEach(el => el.classList.remove('lit'));
   $('.hint').textContent = on ? 'Выберите узел на машине' : '';
   poster.classList.remove('scanning');
-  requestAnimationFrame(() => poster.classList.add('scanning'));
+  cancelAnimationFrame(scanFrame);
+  scanFrame = requestAnimationFrame(() => poster.classList.add('scanning'));
   clearTimeout(scanEnd);
   scanEnd = setTimeout(() => poster.classList.remove('scanning'), 900);
 });
@@ -129,6 +132,7 @@ document.querySelectorAll('[data-part]').forEach(button => {
     $('#part-info').textContent = data.text;
     $('#part-tip').textContent = data.tip;
     $('#part-index').textContent = 'Услуга 0' + (index + 1) + ' / 05';
+    service.dispatchEvent(new CustomEvent('assembly', {detail:index}));
     service.showModal();
     service.scrollTop = 0;
   });
@@ -196,6 +200,7 @@ document.querySelectorAll('.job').forEach(button => {
     $('.job-more a').href = more.dataset.source;
     showShot(0);
     gallery.showModal();
+    gallery.scrollTop = 0;
   });
 });
 $('.job-controls button:first-child').onclick = () => showShot(-1);
@@ -204,12 +209,22 @@ gallery.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') showShot(1);
   if (e.key === 'ArrowLeft') showShot(-1);
 });
-let startX;
-frame.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive:true});
+let gesture;
+frame.addEventListener('touchstart', e => {
+  gesture = e.touches.length === 1 ? e.touches[0] : null;
+}, {passive:true});
+frame.addEventListener('touchcancel', () => { gesture = null; });
 frame.addEventListener('touchend', e => {
-  const delta = e.changedTouches[0].clientX - startX;
-  if (Math.abs(delta) > 55) showShot(delta < 0 ? 1 : -1);
+  if (!gesture) return;
+  const end = e.changedTouches[0];
+  const dx = end.clientX - gesture.clientX;
+  const dy = end.clientY - gesture.clientY;
+  gesture = null;
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy))) showShot(dx < 0 ? 1 : -1);
 });
+
+// Release the previous image and reset scroll when reopening a short screen.
+gallery.addEventListener('close', () => frame.replaceChildren());
 
 // Cache irregular, feathered vapour textures. Only the small area behind the bumper is repainted.
 function vapourTexture() {
@@ -228,7 +243,7 @@ function vapourTexture() {
   }
   return tile;
 }
-const plumes = Array.from({length:5},vapourTexture);
+let plumes;
 const smoke = [];
 const smokeContext = $('.exhaust').getContext('2d');
 let exhaustPower=0, exhaustFrame=0, smokeTime=0, smokeBudget=0;
@@ -273,6 +288,7 @@ function emitExhaust(power) {
   exhaustPower=power;
   if (!power) smokeBudget=0;
   if(power && !exhaustFrame && smokeContext) {
+    plumes ??= Array.from({length:5},vapourTexture);
     smokeTime=performance.now();
     exhaustFrame=requestAnimationFrame(drawExhaust);
   }

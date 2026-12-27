@@ -185,7 +185,5 @@
     const target=e.target.closest('[data-layer]');
     if(target)select(Number(target.dataset.layer));
   });
-  document.querySelectorAll('[data-part]').forEach(button=>{
-    button.addEventListener('click',()=>show(+button.dataset.part));
-  });
+  panel.closest('dialog').addEventListener('assembly', event => show(event.detail));
 })();
